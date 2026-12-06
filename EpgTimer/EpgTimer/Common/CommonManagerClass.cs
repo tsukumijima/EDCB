@@ -1473,7 +1473,7 @@ namespace EpgTimer
                 {
                     if (string.IsNullOrWhiteSpace(cmdLine[0]))
                     {
-                        cmdLine[1] = cmdLine[1].Replace("\"", "");//必要無いのに両端に""が付与されている時は削除する
+                        cmdLine[1] = cmdLine[1].Replace("\"", "");//両端に""が付与されている時は削除する
                         if (isCheckPath && !File.Exists(cmdLine[1]))
                         {
                             MessageBox.Show("録画ファイルが見つかりません。\r\n\r\n" + cmdLine[1], "録画ファイルの再生", MessageBoxButton.OK, MessageBoxImage.Information);
