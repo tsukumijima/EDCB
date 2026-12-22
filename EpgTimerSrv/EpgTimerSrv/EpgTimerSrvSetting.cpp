@@ -3,12 +3,14 @@
 #include "../../Common/StringUtil.h"
 #include "../../Common/PathUtil.h"
 #ifdef _WIN32
+#include "EpgDBManager.h"
 #include "../../Common/ReNamePlugInUtil.h"
 #include "../../Common/SendCtrlCmd.h"
 #include "resource.h"
 #include <windowsx.h>
 #include <shlobj.h>
 #include <commdlg.h>
+#include <uxtheme.h>
 #endif
 
 CEpgTimerSrvSetting::SETTING CEpgTimerSrvSetting::LoadSetting(LPCWSTR iniPath)
@@ -37,7 +39,7 @@ CEpgTimerSrvSetting::SETTING CEpgTimerSrvSetting::LoadSetting(LPCWSTR iniPath)
 	s.noFileStreaming = GetPrivateProfileInt(L"NO_SUSPEND", L"NoFileStreaming", 0, iniPath) != 0;
 	s.noStandbyTime = GetPrivateProfileInt(L"NO_SUSPEND", L"NoStandbyTime", 10, iniPath);
 	int count;
-#ifdef WIN32
+#ifdef _WIN32
 	s.noUsePC = GetPrivateProfileInt(L"NO_SUSPEND", L"NoUsePC", 0, iniPath) != 0;
 	s.noUsePCTime = GetPrivateProfileInt(L"NO_SUSPEND", L"NoUsePCTime", 3, iniPath);
 	s.noShareFile = GetPrivateProfileInt(L"NO_SUSPEND", L"NoShareFile", 0, iniPath) != 0;
@@ -569,6 +571,9 @@ INT_PTR CEpgTimerSrvSetting::OnInitDialog()
 	}
 	ComboBox_SetCurSel(GetDlgItem(hwnd, IDC_COMBO_SET_RECNAME_PLUGIN), plugInSel);
 	SetDlgButtonCheck(hwnd, IDC_CHECK_SET_NO_CHK_YEN, setting.noChkYen);
+	ShowWindow(GetDlgItem(hwnd, IDC_STATIC_REG_EXP_STD), CEpgDBManager::IsVBScriptRegExpUsed() ? SW_HIDE : SW_SHOW);
+	ShowWindow(GetDlgItem(hwnd, IDC_STATIC_REG_EXP_VBSCRIPT), CEpgDBManager::IsVBScriptRegExpUsed() ? SW_SHOW : SW_HIDE);
+	SetDlgItemText(hwnd, IDC_EDIT_SET_REC_INFO2_REG_EXP, setting.recInfo2RegExp.c_str());
 	CheckRadioButton(hwnd, IDC_RADIO_SET_DEL_RESERVE_DEL, IDC_RADIO_SET_DEL_RESERVE_CANCEL, IDC_RADIO_SET_DEL_RESERVE_DEL + setting.delReserveMode % 3);
 
 	//その他
@@ -874,6 +879,8 @@ void CEpgTimerSrvSetting::OnBnClickedOk()
 	GetWindowTextBuffer(GetDlgItem(hwnd, IDC_COMBO_SET_RECNAME_PLUGIN), buff);
 	WritePrivateProfileString(L"SET", L"RecNamePlugInFile", buff.data(), iniPath.c_str());
 	WritePrivateProfileInt(L"SET", L"NoChkYen", GetDlgButtonCheck(hwnd, IDC_CHECK_SET_NO_CHK_YEN), iniPath.c_str());
+	GetWindowTextBuffer(GetDlgItem(hwnd, IDC_EDIT_SET_REC_INFO2_REG_EXP), buff);
+	WritePrivateProfileString(L"SET", L"RecInfo2RegExp", buff.data(), iniPath.c_str());
 	WritePrivateProfileInt(L"SET", L"DelReserveMode",
 	                       GetDlgButtonCheck(hwnd, IDC_RADIO_SET_DEL_RESERVE_END) ? 1 :
 	                       GetDlgButtonCheck(hwnd, IDC_RADIO_SET_DEL_RESERVE_CANCEL) ? 2 : 0, iniPath.c_str());
@@ -1139,20 +1146,9 @@ INT_PTR CALLBACK CEpgTimerSrvSetting::ChildDlgProc(HWND hDlg, UINT uMsg, WPARAM 
 	}
 	switch( uMsg ){
 	case WM_INITDIALOG:
+		EnableThemeDialogTexture(hDlg, ETDT_ENABLETAB);
 		SetWindowLongPtr(hDlg, GWLP_USERDATA, lParam);
 		return TRUE;
-	case WM_CTLCOLORDLG:
-	case WM_CTLCOLORSTATIC:
-		{
-			//ダイアログが灰色背景のときタブコントロールは白背景の可能性が高いので合わせる
-			//ハイコントラスト等で破綻しないよう条件を絞る
-			DWORD c = GetSysColor(COLOR_BTNFACE);
-			DWORD v = ((c & 0xFF) + (c >> 8 & 0xFF) + (c >> 16 & 0xFF)) / 3;
-			if( 0xE0 <= v && v < 0xFF ){
-				return (INT_PTR)GetStockBrush(WHITE_BRUSH);
-			}
-		}
-		break;
 	case WM_NOTIFY:
 		if( ((NMHDR*)lParam)->idFrom == IDC_LIST_SET_EPG_SERVICE && ((NMHDR*)lParam)->code == LVN_ITEMCHANGED ){
 			sys->OnLbnSelchangeListSetEpgService();

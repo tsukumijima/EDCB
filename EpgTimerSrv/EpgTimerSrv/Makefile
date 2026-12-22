@@ -44,10 +44,12 @@ ifeq ($(OS),Windows_NT)
   TARGETEXT = .exe
   CPPFLAGS := -I. -DNDEBUG -D_WINDOWS -DEPGTIMERSRV_APPLICATION -D_UNICODE -DUNICODE -DUSE_LUA -DNO_LUA_SERVER_PAGE -DUSE_IPV6 -DNO_CGI -DNO_SSI -DNO_BUILTIN_PUT_DELETE_METHODS -DNO_POPEN -DOPENSSL_API_3_0 $(CPPFLAGS)
   #CPPFLAGS += -DEPGDB_STD_WREGEX
+  #CPPFLAGS += -DEPGDB_REPLACE_WREGEX_WITH_SRELL
+  #CPPFLAGS += -DEPGDB_VBSCRIPT_REGEXP
   CFLAGS := -Os $(CFLAGS)
   CXXFLAGS := -std=c++17 -pedantic-errors -Os $(CXXFLAGS)
   LDFLAGS2 = -municode -mwindows -Wl,-s,--dynamicbase,--nxcompat -static-libgcc -static-libstdc++ $(LDFLAGS)
-  LDLIBS := -lws2_32 -lole32 -lcomctl32 -lwinhttp -loleaut32 -lcrypt32 -liphlpapi -luuid -lnetapi32 -ldbghelp $(LDLIBS)
+  LDLIBS := -lws2_32 -lole32 -lcomctl32 -luxtheme -lwinhttp -loleaut32 -lcrypt32 -liphlpapi -luuid -lnetapi32 -ldbghelp $(LDLIBS)
 
   CCMAJOR := $(firstword $(subst ., ,$(shell $(CC) -dumpversion)))
   # Lazy loading fails with segfault if LUA_BUILD_AS_DLL defined.
@@ -61,6 +63,7 @@ ifeq ($(OS),Windows_NT)
 else
   TARGETEXT =
   CPPFLAGS := -I. -DNDEBUG -DEPGTIMERSRV_APPLICATION -DUSE_LUA -DNO_LUA_SERVER_PAGE -DUSE_IPV6 -DNO_CGI -DNO_SSI -DNO_BUILTIN_PUT_DELETE_METHODS -DNO_POPEN -DOPENSSL_API_3_0 $(CPPFLAGS)
+  #CPPFLAGS += -DEPGDB_REPLACE_WREGEX_WITH_SRELL
   CFLAGS := -Os -pthread $(CFLAGS)
   CXXFLAGS := -std=c++17 -pedantic-errors -Os -pthread $(CXXFLAGS)
   LDFLAGS2 = -Wl,-s -pthread $(LDFLAGS)
